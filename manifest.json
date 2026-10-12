@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "极简空白页 & Blinko闪念",
+  "version": "1.2",
+  "description": "自定义极简新标签页，支持添加常用快捷网页与自建 Blinko 闪念卡片",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "permissions": []
+}

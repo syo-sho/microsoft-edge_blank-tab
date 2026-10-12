@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>新标签页</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #f4f6f8;
+      color: #333;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 40px 24px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body { background-color: #121212; color: #e0e0e0; }
+      .shortcut-card, .blinko-card { background-color: #1e1e1e !important; border-color: #2c2c2c !important; color: #e0e0e0 !important; }
+      .modal-content { background-color: #242424 !important; color: #fff !important; }
+      input { background-color: #333 !important; color: #fff !important; border-color: #444 !important; }
+      .blinko-comment { background-color: #2a2a2a !important; color: #ccc !important; }
+      .blinko-time { color: #888 !important; }
+      .expand-icon-btn { color: #a0aec0 !important; }
+      .expand-icon-btn:hover { background: #2a2a2a !important; color: #fff !important; }
+    }
+
+    /* 顶部设置按钮 */
+    .top-settings {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      cursor: pointer;
+      opacity: 0.6;
+      font-size: 18px;
+      transition: opacity 0.2s;
+      z-index: 10;
+    }
+    .top-settings:hover { opacity: 1; }
+
+    /* 快捷网址网格布局：居中 */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 16px;
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto 24px auto;
+    }
+
+    .shortcut-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #2d3748;
+      position: relative;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .shortcut-card:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.06); }
+    .shortcut-card img { width: 32px; height: 32px; margin-bottom: 8px; border-radius: 6px; }
+    .shortcut-card span { font-size: 13px; font-weight: 500; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+
+    .delete-btn {
+      position: absolute; top: 4px; right: 4px; background: rgba(239, 68, 68, 0.8);
+      color: white; border: none; border-radius: 50%; width: 18px; height: 18px;
+      font-size: 12px; cursor: pointer; display: none; align-items: center; justify-content: center;
+    }
+    .shortcut-card:hover .delete-btn { display: flex; }
+
+    .add-btn { border: 2px dashed #cbd5e0; background: transparent; cursor: pointer; }
+    .add-btn:hover { border-color: #4299e1; color: #4299e1; }
+    .add-icon { font-size: 24px; line-height: 32px; margin-bottom: 8px; }
+
+    /* Blinko 外层整体容器：居中 */
+    .blinko-wrapper {
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .blinko-header {
+      font-size: 15px;
+      font-weight: 600;
+      color: #4a5568;
+      padding: 0 4px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .blinko-header { color: #a0aec0; }
+    }
+
+    /* 左右两列自适应错落布局 */
+    .blinko-columns {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+    }
+    .blinko-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    @media (max-width: 768px) {
+      .blinko-columns {
+        flex-direction: column;
+      }
+    }
+
+    /* Blinko 单条闪念卡片 */
+    .blinko-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-sizing: border-box;
+    }
+
+    .blinko-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .blinko-time { font-size: 12px; color: #a0aec0; font-weight: 500; }
+
+    /* 右上角箭头图标按钮样式 */
+    .expand-icon-btn {
+      background: transparent;
+      border: none;
+      color: #a0aec0;
+      font-size: 16px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .expand-icon-btn:hover {
+      background: #f1f5f9;
+      color: #4a5568;
+    }
+    .expand-icon-btn svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.2s ease;
+    }
+    /* 展开时箭头旋转向上 */
+    .expand-icon-btn.expanded svg {
+      transform: rotate(180deg);
+    }
+
+    .blinko-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #2d3748;
+      line-height: 1.4;
+    }
+    @media (prefers-color-scheme: dark) {
+      .blinko-title { color: #edf2f7; }
+    }
+
+    .blinko-text {
+      font-size: 14px;
+      line-height: 1.6;
+      word-break: break-all;
+      color: #4a5568;
+    }
+    @media (prefers-color-scheme: dark) {
+      .blinko-text { color: #cbd5e0; }
+    }
+
+    /* 图片展示区域（默认隐藏收起） */
+    .blinko-images {
+      display: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .blinko-img {
+      max-width: 140px;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid #edf2f7;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .blinko-img:hover { transform: scale(1.02); }
+
+    /* 评论区 */
+    .blinko-comments {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .blinko-comment {
+      background-color: #f7fafc;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: #4a5568;
+      line-height: 1.4;
+    }
+    .blinko-comment-author {
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    /* 弹窗样式 */
+    .modal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4); align-items: center; justify-content: center; backdrop-filter: blur(3px);
+      z-index: 100;
+    }
+    .modal-content { background: white; padding: 24px; border-radius: 12px; width: 360px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+    .modal-content h3 { margin-bottom: 16px; font-size: 16px; }
+    .modal-content input { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 13px; outline: none; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+    .modal-actions button { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; }
+    .btn-submit { background: #3182ce; color: white; }
+    .btn-cancel { background: #e2e8f0; color: #4a5568; }
+  </style>
+</head>
+<body>
+
+  <!-- 右上角齿轮配置按钮 -->
+  <div class="top-settings" id="openSettingsBtn" title="配置 Blinko 接口">⚙️</div>
+
+  <!-- 快捷卡片容器 -->
+  <div class="grid-container" id="gridContainer"></div>
+
+  <!-- Blinko 闪念区 -->
+  <div class="blinko-wrapper">
+    <div class="blinko-header">
+      <span>⚡ 闪念动态</span>
+    </div>
+    <div class="blinko-columns">
+      <div class="blinko-column" id="blinkoCol1"></div>
+      <div class="blinko-column" id="blinkoCol2"></div>
+    </div>
+  </div>
+
+  <!-- 添加快捷网址弹窗 -->
+  <div class="modal" id="siteModal">
+    <div class="modal-content">
+      <h3>添加快捷网页</h3>
+      <input type="text" id="siteName" placeholder="网站名称（如：GitHub）">
+      <input type="text" id="siteUrl" placeholder="网站网址（如：https://github.com）">
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelSiteBtn">取消</button>
+        <button class="btn-submit" id="saveSiteBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blinko 配置弹窗 -->
+  <div class="modal" id="blinkoModal">
+    <div class="modal-content">
+      <h3>Blinko 接口配置</h3>
+      <input type="text" id="blinkoUrl" placeholder="Blinko 域名 (如 https://blinko.example.com)">
+      <input type="text" id="blinkoToken" placeholder="API Key / Token (优先使用)">
+      <div style="font-size:11px; color:#718096; margin-bottom:8px;">若无 API Token，填下方账号密码：</div>
+      <input type="text" id="blinkoUser" placeholder="用户名 / 邮箱">
+      <input type="password" id="blinkoPass" placeholder="密码">
+      <div style="font-size:11px; color:#718096; margin-bottom:4px;">获取闪念条数：</div>
+      <input type="number" id="blinkoLimit" value="6" min="1" max="30" placeholder="显示条数（默认6条）">
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelBlinkoBtn">取消</button>
+        <button class="btn-submit" id="saveBlinkoBtn">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
