@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 
-  // ==================== 3. Blinko 閃念邏輯（帶圖標展開按鈕） ====================
+  // ==================== 3. Blinko 閃念邏輯 ====================
   const blinkoModal = document.getElementById('blinkoModal');
   const col1 = document.getElementById('blinkoCol1');
   const col2 = document.getElementById('blinkoCol2');
@@ -232,9 +232,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const objectUrl = URL.createObjectURL(blob);
-      imgElement.onload = () => {
-        URL.revokeObjectURL(objectUrl);
-      };
       imgElement.src = objectUrl;
       imgElement.dataset.loaded = 'true';
 
@@ -253,7 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     col1.innerHTML = `<div style="font-size:13px; color:#a0aec0; padding:20px;">加载闪念中...</div>`;
-    col2.innerHTML = '';
+      col2.innerHTML = '';
 
     try {
       const token = await getBlinkoToken();
@@ -301,7 +298,6 @@ document.addEventListener('DOMContentLoaded', () => {
           expandBtn = document.createElement('button');
           expandBtn.className = 'expand-icon-btn';
           expandBtn.title = '展开图片';
-          // 使用干净的 SVG 向下箭头图标
           expandBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
           topDiv.appendChild(expandBtn);
         }
@@ -334,16 +330,37 @@ document.addEventListener('DOMContentLoaded', () => {
               img.className = 'blinko-img';
               img.dataset.src = imgUrl; 
               
-              img.onclick = () => {
-                if (img.src) window.open(img.src, '_blank');
+              // 點擊圖片放大：通過新視窗動態寫入 HTML 繞過擴充功能安全限制
+              img.onclick = async () => {
+                const fullUrl = fixImageUrl(imgUrl, baseUrl);
+                let blob = await getCachedImage(fullUrl);
+                if (!blob && img.src) {
+                  blob = await fetch(img.src).then(r => r.blob()).catch(() => null);
+                }
+                if (blob) {
+                  const objectUrl = URL.createObjectURL(blob);
+                  const newWindow = window.open('', '_blank');
+                  if (newWindow) {
+                    newWindow.document.write(`
+                      <!DOCTYPE html>
+                      <html>
+                      <head><meta charset="utf-8"><title>查看大图</title></head>
+                      <body style="margin:0;background:#121212;display:flex;align-items:center;justify-content:center;height:100vh;">
+                        <img src="${objectUrl}" style="max-width:100%;max-height:100%;object-fit:contain;">
+                      </body>
+                      </html>
+                    `);
+                    newWindow.document.close();
+                  }
+                }
               };
+
               imgGroup.appendChild(img);
             }
           });
 
           card.appendChild(imgGroup);
 
-          // 點擊圖標按鈕：切換展開/收起，並自動旋轉圖標、按需加載圖片
           let isExpanded = false;
           expandBtn.onclick = () => {
             isExpanded = !isExpanded;
@@ -396,7 +413,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 齒輪配置彈窗綁定
   const openSettingsBtn = document.getElementById('openSettingsBtn');
   const cancelBlinkoBtn = document.getElementById('cancelBlinkoBtn');
   const saveBlinkoBtn = document.getElementById('saveBlinkoBtn');
@@ -437,7 +453,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target === blinkoModal) blinkoModal.style.display = 'none';
   };
 
-  // ==================== 4. 初始化渲染 ====================
   renderSites();
   loadBlinkoNotes();
 
