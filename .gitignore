@@ -1,0 +1,13 @@
+# 依赖
+node_modules/
+
+# WorkBuddy 项目数据（非源码）
+.workbuddy-ai/
+
+# 浏览器测试 profile 等临时产物（保留 screenshots）
+artifacts/*
+!artifacts/screenshots/
+
+# 系统临时文件
+Thumbs.db
+*.log

@@ -1,0 +1,19 @@
+{
+  "name": "blank-tab-dev-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "开发期测试工具，不随扩展发布包打包",
+  "scripts": {
+    "test": "node --test tests/static.test.js tests/logic.test.js tests/features.test.js tests/type-filter.test.js tests/favicon.test.js tests/card-actions.test.js",
+    "test:features": "node --test tests/features.test.js",
+    "test:static": "node --test tests/static.test.js",
+    "test:logic": "node --test tests/logic.test.js",
+    "test:type-filter": "node --test tests/type-filter.test.js",
+    "test:favicon": "node --test tests/favicon.test.js",
+    "test:browser": "node tests/browser.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1",
+    "playwright-core": "^1.49.1"
+  }
+}

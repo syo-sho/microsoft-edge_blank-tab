@@ -1,0 +1,52 @@
+[
+  {
+    "name": "创建测试笔记",
+    "ok": true,
+    "detail": "ids=[122,123]"
+  },
+  {
+    "name": "归档图标渲染为 📥",
+    "ok": true,
+    "detail": "按钮数=8 样例=[\"📥\",\"📥\"]"
+  },
+  {
+    "name": "待办笔记复选框渲染",
+    "ok": true,
+    "detail": "复选框数=2"
+  },
+  {
+    "name": "只选待办：显示待办笔记",
+    "ok": true,
+    "detail": "卡片数=1"
+  },
+  {
+    "name": "待办+闪念一起选：卡片数≥只选待办",
+    "ok": true,
+    "detail": "卡片数=8"
+  },
+  {
+    "name": "关闭添加框后删除叉叉消失",
+    "ok": true,
+    "detail": "删除按钮=0 添加按钮=0"
+  },
+  {
+    "name": "导出备份含全部设置",
+    "ok": true,
+    "detail": "keys=format,version,exportedAt,shortcuts,settings,blinkoConfig,typeFilter theme=dark typeFilter=[0,2]"
+  },
+  {
+    "name": "备份不含密码",
+    "ok": true,
+    "detail": "pass="
+  },
+  {
+    "name": "打开方式设置可改且生效(当前标签页)",
+    "ok": true,
+    "detail": "targets=[\"_self\",\"_self\",\"_self\"]"
+  },
+  {
+    "name": "无 pageerror / console.error",
+    "ok": true,
+    "detail": "无"
+  }
+]

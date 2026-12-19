@@ -1,0 +1,29 @@
+{
+  "extensionLoaded": true,
+  "serviceWorkers": 0,
+  "shortcutCount": 3,
+  "cardCount": 3,
+  "tagCount": 3,
+  "todoCount": 2,
+  "relativeTimes": [
+    "3小时前",
+    "2天前",
+    "5天前"
+  ],
+  "typeFilterCardCount": 1,
+  "activeChips": [
+    "笔记"
+  ],
+  "commentAuto": {
+    "rgb": "rgba(247, 250, 252, 0.8)",
+    "r": 247
+  },
+  "commentDark": {
+    "rgb": "rgba(45, 45, 52, 0.7)",
+    "r": 45
+  },
+  "themeAttr": "dark",
+  "corsErrors": [],
+  "errors": [],
+  "ignoredNetworkLogs": []
+}

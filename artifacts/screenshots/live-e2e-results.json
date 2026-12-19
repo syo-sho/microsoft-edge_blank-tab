@@ -1,0 +1,65 @@
+{
+  "results": [
+    {
+      "name": "真实数据加载：闪念卡片渲染",
+      "ok": true,
+      "detail": "cards=6"
+    },
+    {
+      "name": "标题从 # 首行提取",
+      "ok": true,
+      "detail": "titles=[\"Welcome/Attachment\",\"Welcome/To-Do\",\"Welcome/Multi-Level-Tags\",\"Welcome\",\"Welcome/Code\"]"
+    },
+    {
+      "name": "相对时间渲染",
+      "ok": true,
+      "detail": "times=[\"10分钟前\",\"10分钟前\",\"10分钟前\",\"10分钟前\"]"
+    },
+    {
+      "name": "真实标签渲染",
+      "ok": true,
+      "detail": "tags=9"
+    },
+    {
+      "name": "真实图片附件渲染",
+      "ok": true,
+      "detail": "imgs=5"
+    },
+    {
+      "name": "标签筛选生效",
+      "ok": true,
+      "detail": "filtered=1 / total=6"
+    },
+    {
+      "name": "置顶筛选交互",
+      "ok": true,
+      "detail": "top=0"
+    },
+    {
+      "name": "手动刷新",
+      "ok": true,
+      "detail": "cards=6"
+    },
+    {
+      "name": "快速发布真实写入",
+      "ok": true,
+      "detail": "id=12"
+    },
+    {
+      "name": "待办勾选真实回写",
+      "ok": true,
+      "detail": "content=\"【E2E-可删除】发布测试\\n- [x] 待办X\""
+    },
+    {
+      "name": "归档按钮真实写入",
+      "ok": true,
+      "detail": "已点击归档"
+    },
+    {
+      "name": "无 JS 运行时错误",
+      "ok": true,
+      "detail": "clean"
+    }
+  ],
+  "errors": []
+}

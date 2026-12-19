@@ -1,0 +1,92 @@
+[
+  {
+    "name": "创建 3 条测试笔记",
+    "ok": true,
+    "detail": "ids=[119,120,121]"
+  },
+  {
+    "name": "全选：3 条测试笔记都显示",
+    "ok": true,
+    "detail": "cards=9"
+  },
+  {
+    "name": "只选待办：显示 type=2 待办笔记",
+    "ok": true,
+    "detail": "cards=1 active=[\"待办\"]"
+  },
+  {
+    "name": "只选待办：type=0 笔记被过滤（含 - [ ] 的闪念也按闪念算）",
+    "ok": true,
+    "detail": "cards=1"
+  },
+  {
+    "name": "待办+闪念一起选：三类都显示",
+    "ok": true,
+    "detail": "cards=9"
+  },
+  {
+    "name": "内容待办复选框存在",
+    "ok": true,
+    "detail": "count=1"
+  },
+  {
+    "name": "勾选待办回写服务端",
+    "ok": true,
+    "detail": "content=\"【E2E-待办修复】内容待办\\n- [x] 买牛奶\\n- [x] 已完成\""
+  },
+  {
+    "name": "数据范围=仅待办：显示 type=2 待办",
+    "ok": true,
+    "detail": "cards=1 texts=待办刚刚📥🗑↗【E2E-待办修复】type2待办"
+  },
+  {
+    "name": "存在带图笔记的展开按钮",
+    "ok": true,
+    "detail": "count=1"
+  },
+  {
+    "name": "图片附件缩略图存在",
+    "ok": true,
+    "detail": "count=1"
+  },
+  {
+    "name": "点击图片打开灯箱",
+    "ok": true,
+    "detail": "open=1"
+  },
+  {
+    "name": "ESC 关闭灯箱",
+    "ok": true
+  },
+  {
+    "name": "点击遮罩关闭灯箱",
+    "ok": true
+  },
+  {
+    "name": "点击 × 关闭灯箱",
+    "ok": true
+  },
+  {
+    "name": "设置面板存在\"系统\"标签",
+    "ok": true
+  },
+  {
+    "name": "导出/导入按钮位于系统标签",
+    "ok": true
+  },
+  {
+    "name": "导出按钮已改名为整理备份",
+    "ok": true,
+    "detail": "text=导出整理备份"
+  },
+  {
+    "name": "整理备份内容完整",
+    "ok": true,
+    "detail": "keys=format,version,exportedAt,shortcuts,settings,blinkoConfig,typeFilter"
+  },
+  {
+    "name": "无 pageerror / console.error",
+    "ok": true,
+    "detail": "无"
+  }
+]

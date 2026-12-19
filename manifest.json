@@ -1,10 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "空白页 & Blinko闪念",
-  "version": "1.2",
-  "description": "自定义新标签页，支持添加常用快捷网页与自建 Blinko 闪念卡片",
+  "name": "自定义新标签页",
+  "version": "2.0.9",
+  "description": "自定义新标签页：常用网址快捷入口，并可展示自建 Blinko 服务的闪念（可选）。",
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
-  "permissions": []
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "optional_host_permissions": ["<all_urls>"]
 }
