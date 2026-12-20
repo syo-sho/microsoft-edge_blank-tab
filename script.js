@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const DEFAULT_SETTINGS = {
     theme: 'auto', blur: 12, overlay: 0, radius: 14,
     width: 1080, blinkoCols: 3, shortcutCols: 6,
-    iconMode: 'letter', openTarget: '_blank', showName: true, showAdd: true,
+    iconMode: 'letter', openTarget: '_blank', showName: true, showAdd: true, shortcutsLocked: false,
     showBlinko: true, dataScope: 'all', autoRefresh: 0,
     timeFormat: 'relative', quickPost: true
   };
@@ -186,6 +186,14 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderSites() {
     if (!container) return;
     container.innerHTML = '';
+    // 锁定时隐藏删除叉叉、禁用拖拽、隐藏"添加"框，防止误删误拖（工单 #4）
+    const locked = settings.shortcutsLocked === true;
+    const lockBtn = $('lockShortcutsBtn');
+    if (lockBtn) {
+      lockBtn.textContent = locked ? '🔒 已锁定' : '🔓 解锁';
+      lockBtn.title = locked ? '点击解锁快捷入口' : '点击锁定快捷入口（防误删/误拖）';
+      lockBtn.classList.toggle('active', locked);
+    }
 
     sites.forEach((site, index) => {
       if (!site || typeof site !== 'object') return;
@@ -199,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
       card.target = settings.openTarget === '_self' ? '_self' : '_blank';
       card.rel = 'noopener noreferrer';
       card.title = name;
-      card.draggable = true;
+      card.draggable = !locked;
       card.dataset.index = index;
 
       if (settings.iconMode === 'favicon') {
@@ -263,8 +271,8 @@ document.addEventListener('DOMContentLoaded', () => {
       handle.title = '拖拽排序';
       card.appendChild(handle);
 
-      // 关闭"添加快捷方式"虚线框时视为锁定布局：不显示删除叉叉，避免误删
-      if (settings.showAdd !== false) {
+      // 锁定布局或关闭"添加"虚线框时：不显示删除叉叉，避免误删
+      if (!locked && settings.showAdd !== false) {
         const delBtn = document.createElement('button');
         delBtn.className = 'delete-btn';
         delBtn.type = 'button';
@@ -304,7 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
       else container.appendChild(dragging);
     };
 
-    if (settings.showAdd !== false) {
+    if (!locked && settings.showAdd !== false) {
       const addBtn = document.createElement('div');
       addBtn.className = 'shortcut-card add-btn';
       addBtn.innerHTML = '<div class="add-icon">+</div><span>添加快捷方式</span>';
@@ -989,7 +997,8 @@ document.addEventListener('DOMContentLoaded', () => {
       dataScope: $('cfgDataScope').value,
       autoRefresh: clampInt($('cfgAutoRefresh').value, 0, 30, 0),
       timeFormat: $('cfgTimeFormat').value,
-      quickPost: $('cfgQuickPost').value === '1'
+      quickPost: $('cfgQuickPost').value === '1',
+      shortcutsLocked: settings.shortcutsLocked === true
     };
     const url = $('blinkoUrl').value.trim().replace(/\/$/, '');
     if (url) { try { new URL(url); } catch (_) { alert('Blinko 地址格式不正确！'); return false; } }
@@ -1198,6 +1207,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); quickPost(); }
   };
   if ($('refreshBtn')) $('refreshBtn').onclick = () => loadNotes();
+  // 「快捷入口」标题锁定按钮：切换锁定状态（隐藏删除/拖拽/添加，防误删），即时生效并持久化
+  if ($('lockShortcutsBtn')) $('lockShortcutsBtn').onclick = () => {
+    settings.shortcutsLocked = !settings.shortcutsLocked;
+    writeJSON('newtab_settings', settings);
+    renderSites();
+  };
   // 「闪念」标题右侧的主页按钮：打开 Blinko 主页（原每张卡片内的 ↗ 按钮已移除）
   if ($('openBlinkoHomeBtn')) $('openBlinkoHomeBtn').onclick = () => {
     if (!baseUrl()) { alert('请先配置 Blinko 服务地址'); return; }
