@@ -2,7 +2,7 @@
   {
     "name": "创建 3 条测试笔记",
     "ok": true,
-    "detail": "ids=[119,120,121]"
+    "detail": "ids=[164,165,166]"
   },
   {
     "name": "全选：3 条测试笔记都显示",
@@ -37,7 +37,7 @@
   {
     "name": "数据范围=仅待办：显示 type=2 待办",
     "ok": true,
-    "detail": "cards=1 texts=待办刚刚📥🗑↗【E2E-待办修复】type2待办"
+    "detail": "cards=1 texts=待办刚刚📥🗑【E2E-待办修复】type2待办"
   },
   {
     "name": "存在带图笔记的展开按钮",
