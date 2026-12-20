@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const DEFAULT_SETTINGS = {
     theme: 'auto', blur: 12, overlay: 0, radius: 14,
     width: 1080, blinkoCols: 3, shortcutCols: 6,
-    iconMode: 'favicon', openTarget: '_blank', showName: true, showAdd: true,
+    iconMode: 'letter', openTarget: '_blank', showName: true, showAdd: true,
     showBlinko: true, dataScope: 'all', autoRefresh: 0,
     timeFormat: 'relative', quickPost: true
   };
@@ -93,6 +93,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let config = readJSON('blinko_config', DEFAULT_CONFIG, false);
   config.limit = clampInt(config.limit, 1, 30, 6);
   if (config.pass) { config.pass = ''; writeJSON('blinko_config', config); }
+  // 快捷入口图标解析结果缓存：{ [siteUrl]: { src } | { letter: true } }。
+  // 避免每次打开新标签页都重新走 favicon 多级请求链（工单 #3）。
+  let faviconCache = readJSON('favicon_cache', {}, false);
+  function saveFaviconCache() { writeJSON('favicon_cache', faviconCache); }
 
   let notes = [];
   let allTags = [];
@@ -199,26 +203,48 @@ document.addEventListener('DOMContentLoaded', () => {
       card.dataset.index = index;
 
       if (settings.iconMode === 'favicon') {
-        // 自定义图标 URL 优先；否则按多级候选加载（站点自身 → DuckDuckGo → Google）。
-        // 用 img.src 直接加载（no-cors），避免 fetch 触发 CORS 报错；onerror 逐级回退，全部失败才用首字母。
+        // 自定义图标 URL 优先（不走缓存，用户可随时改）；否则按缓存 → 多级候选加载。
+        // 缓存命中：成功过的 src 直接复用，已确认失败的站点直接首字母——避免每次打开标签页重发请求。
         const custom = (typeof site.icon === 'string' && site.icon) ? site.icon : '';
-        const candidates = custom ? [custom] : faviconUrls(url);
-        if (candidates.length) {
+        const cached = custom ? null : faviconCache[url];
+        if (cached && cached.letter) {
+          card.appendChild(makeLetterIcon(site));
+        } else if (cached && cached.src) {
           const img = document.createElement('img');
           img.alt = '';
-          let idx = 0;
           img.onerror = () => {
-            idx++;
-            if (idx < candidates.length) {
-              img.src = candidates[idx];   // 尝试下一级
-            } else {
-              img.replaceWith(makeLetterIcon(site)); // 全部失败 → 首字母
-            }
+            // 缓存的 src 失效（站点换了图标）→ 回退首字母并更新缓存
+            faviconCache[url] = { letter: true }; saveFaviconCache();
+            img.replaceWith(makeLetterIcon(site));
           };
-          img.src = candidates[0];
+          img.src = cached.src;
           card.appendChild(img);
         } else {
-          card.appendChild(makeLetterIcon(site));
+          // 用 img.src 直接加载（no-cors），避免 fetch 触发 CORS 报错；onerror 逐级回退，全部失败才用首字母。
+          const candidates = custom ? [custom] : faviconUrls(url);
+          if (candidates.length) {
+            const img = document.createElement('img');
+            img.alt = '';
+            let idx = 0;
+            const useCandidate = (i) => { img.src = candidates[i]; };
+            const markLetter = () => {
+              if (!custom) { faviconCache[url] = { letter: true }; saveFaviconCache(); }
+              img.replaceWith(makeLetterIcon(site));
+            };
+            img.onload = () => {
+              if (!custom) { faviconCache[url] = { src: img.src }; saveFaviconCache(); }
+            };
+            img.onerror = () => {
+              idx++;
+              if (idx < candidates.length) useCandidate(idx);
+              else markLetter();
+            };
+            useCandidate(0);
+            card.appendChild(img);
+          } else {
+            if (!custom) { faviconCache[url] = { letter: true }; saveFaviconCache(); }
+            card.appendChild(makeLetterIcon(site));
+          }
         }
       } else {
         card.appendChild(makeLetterIcon(site));
