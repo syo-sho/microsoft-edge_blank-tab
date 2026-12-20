@@ -705,9 +705,6 @@ document.addEventListener('DOMContentLoaded', () => {
       makeToolBtn('🗑', '删除（移至回收站）', async () => {
         if (!confirm('确定删除这条闪念？')) return;
         if (await mutateNote('/api/v1/note/batch-trash', { ids: [noteId(item)] }, token)) loadNotes();
-      }),
-      makeToolBtn('↗', '在 Blinko 中打开', () => {
-        window.open(`${baseUrl()}/note/${noteId(item)}`, '_blank', 'noopener,noreferrer');
       })
     );
     topDiv.appendChild(tools);
@@ -1175,6 +1172,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); quickPost(); }
   };
   if ($('refreshBtn')) $('refreshBtn').onclick = () => loadNotes();
+  // 「闪念」标题右侧的主页按钮：打开 Blinko 主页（原每张卡片内的 ↗ 按钮已移除）
+  if ($('openBlinkoHomeBtn')) $('openBlinkoHomeBtn').onclick = () => {
+    if (!baseUrl()) { alert('请先配置 Blinko 服务地址'); return; }
+    window.open(baseUrl(), '_blank', 'noopener,noreferrer');
+  };
   if ($('tagFilter')) $('tagFilter').onchange = () => loadNotes();
 
   // 类型多选 chip：可多选，至少保留一个；最后一个不允许取消，抖动提示

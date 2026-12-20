@@ -198,7 +198,7 @@ describe('新功能', () => {
     });
     await flush();
     const btns = [...window.document.querySelectorAll('.card-tools .tool-btn')];
-    assert.ok(btns.length >= 3);
+    assert.equal(btns.length, 2, '卡片工具仅归档与删除（工单#2 已移除卡片内"在 Blinko 中打开"）');
     btns[0].click(); // 归档
     await flush();
     assert.ok(calls.some((c) => c.url.includes('/note/batch-update')));

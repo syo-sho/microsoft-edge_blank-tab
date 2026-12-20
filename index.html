@@ -109,7 +109,8 @@
       padding: 0 4px; margin-bottom: 12px;
       display: flex; align-items: center; gap: 8px;
     }
-    .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); order: 1; }
+    .section-title .icon-btn { order: 2; padding: 3px 8px; font-size: 12px; }
     .grid-container {
       display: grid;
       grid-template-columns: repeat(var(--shortcut-cols), minmax(0, 1fr));
@@ -359,7 +360,7 @@
     <div class="section-title">快捷入口</div>
     <div class="grid-container" id="gridContainer"></div>
 
-    <div class="section-title">闪念</div>
+    <div class="section-title">闪念<button class="icon-btn" id="openBlinkoHomeBtn" title="在 Blinko 中打开主页">↗ 主页</button></div>
     <div class="blinko-toolbar">
       <button class="icon-btn" id="quickToggleBtn" title="快速记一条">＋ 记一条</button>
       <button class="icon-btn" id="refreshBtn" title="刷新闪念">↻ 刷新</button>
