@@ -96,6 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let notes = [];
   let allTags = [];
+  let tagNamesFromApi = []; // 官方 tags/list 返回的标签名（后端全部标签）
+  let tagNameToId = {}; // 标签名 -> Blinko 标签 id，用于把筛选下推到 note/list 的 tagId
   let loadSeq = 0;
   let refreshTimer = null;
   let topOnly = false;
@@ -545,18 +547,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const token = await getToken();
+      // 先刷新标签下拉与「名称->id」映射，确保本次请求能把选中标签下推为 tagId。
+      await loadAllTags(token);
+      if (seq !== loadSeq) return;
       // Blinko note/list 的 type 只支持单值 0(闪念)/1(笔记)/2(待办) 或 -1(全部)：
       // - 单选：直接下推服务端 type；
       // - 多选：按每个选中类型分别请求，再按类型轮流交错合并。不能只发一次 type:-1 取前 N 条——
       //   那样某一类型（如待办）会被其它类型的较新笔记挤出窗口，导致"待办无法和其他一起显示"。
       // - 数据范围"仅待办"对应 Blinko 的 TODO 类型(type=2)，而非 hasTodo(内容含 - [ ] 的过滤)。
       const tagFilter = $('tagFilter') ? $('tagFilter').value : '';
+      // Blinko note/list 的 tagId 由服务端按标签关联精确过滤（官方 server/routerTrpc/note.ts）。
+      // 选中的标签名先经 tags/list 映射为 id 下推；映射不到时回退为客户端按名称过滤。
+      const selectedTagId = tagFilter && tagNameToId[tagFilter] ? tagNameToId[tagFilter] : null;
       const selected = [...selectedTypes].sort((a, b) => a - b);
       const needMore = topOnly || settings.dataScope === 'top' || !!tagFilter;
       const reqSize = needMore ? Math.min(config.limit * 4, 200) : config.limit;
       const listReq = (type) => apiRequest('/api/v1/note/list', {
         page: 1, size: reqSize, type,
-        isArchived: false, isRecycle: false, tagId: null
+        isArchived: false, isRecycle: false, tagId: selectedTagId
       }, token);
 
       let groups;
@@ -580,7 +588,9 @@ document.addEventListener('DOMContentLoaded', () => {
       groups = groups.map((list) => {
         let out = list;
         if (settings.dataScope === 'top' || topOnly) out = out.filter(noteIsTop);
-        if (tagFilter) out = out.filter((n) => noteTags(n).includes(tagFilter));
+        // tagId 已下推服务端时以其结果为权威，不再按名称二次过滤（避免层级标签名格式差异误杀）；
+        // 映射不到 id（如旧版 Blinko 无 tags/list）时回退为客户端按名称过滤。
+        if (tagFilter && !selectedTagId) out = out.filter((n) => noteTags(n).includes(tagFilter));
         return out;
       });
 
@@ -599,7 +609,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       notes = merged;
-
       updateTagFilter();
 
       if (!notes.length) {
@@ -622,13 +631,38 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // 从官方 tags/list（返回用户全部标签，含 id）建立「名称->id」映射，供筛选下推 tagId 与下拉填充使用。
+  // 接口不可用/为空时 tagNameToId 为空，下拉回退为从已加载笔记提取标签名（兼容旧版 Blinko 与隐私模式）。
+  async function loadAllTags(token) {
+    tagNamesFromApi = [];
+    tagNameToId = {};
+    try {
+      const payload = await apiRequest('/api/v1/tags/list', undefined, token, 'GET');
+      const list = unwrapList(payload);
+      list.forEach((t) => {
+        const name = typeof t === 'string' ? t : (t && (t.name || (t.tag && t.tag.name)));
+        if (!name) return;
+        tagNamesFromApi.push(name);
+        if (t && typeof t === 'object' && t.id != null) tagNameToId[name] = t.id;
+      });
+    } catch (_) {
+      tagNamesFromApi = [];
+      tagNameToId = {};
+    }
+  }
+
+  // 渲染标签下拉：优先用后端 tags/list 的全部标签；为空时回退从已加载笔记提取。
   function updateTagFilter() {
     const sel = $('tagFilter');
     if (!sel) return;
     const current = sel.value;
-    const set = new Set();
-    notes.forEach((n) => noteTags(n).forEach((t) => set.add(t)));
-    allTags = [...set].sort();
+    let names = tagNamesFromApi.slice();
+    if (!names.length) {
+      const set = new Set();
+      notes.forEach((n) => noteTags(n).forEach((t) => set.add(t)));
+      names = [...set];
+    }
+    allTags = [...new Set(names)].sort();
     sel.innerHTML = '<option value="">全部标签</option>' +
       allTags.map((t) => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('');
     sel.value = allTags.includes(current) ? current : '';
