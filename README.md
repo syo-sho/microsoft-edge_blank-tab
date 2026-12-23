@@ -1,12 +1,8 @@
 # 自定义新标签页（Blank Tab）
 
-> 一款 Microsoft Edge / Chromium 浏览器扩展（Manifest V3）。把常用网址快捷入口和自托管 [Blinko](https://github.com/blinkospace/blinko) 闪念笔记放在同一个新标签页里，本地优先、无服务器、无统计与广告。
+>  Microsoft Edge / Chromium 浏览器扩展（Manifest V3）。把常用网址快捷入口和自托管 [Blinko](https://github.com/blinkospace/blinko) 闪念笔记放在同一个新标签页里，本地优先、无服务器、无统计与广告。
 
 - **当前版本**：v2.1.0
-- **上架名 / manifest 名称**：自定义新标签页
-- **发布包名称**：空白页与Blinko闪念
-- **仓库**：`mm/microsoft-edge_blank-tab`
-
 ---
 
 ## 目录
@@ -19,7 +15,6 @@
 - [权限与隐私](#权限与隐私)
 - [项目结构](#项目结构)
 - [开发与测试](#开发与测试)
-- [打包发布](#打包发布)
 - [文档](#文档)
 
 ---
@@ -64,7 +59,7 @@
 
 ### 从 Edge 应用商店安装
 
-在 Microsoft Edge Add-ons 搜索「自定义新标签页」（以实际上架信息为准）。
+[在 Microsoft Edge Add-ons ](https://microsoftedge.microsoft.com/addons/detail/edifhdhhlamikihbgjmmiabofdgdlnbj)
 
 ---
 
@@ -87,7 +82,6 @@
 
 配置后即可在新标签页读取闪念，并进行发布 / 归档 / 删除 / 勾选待办等写操作（写操作仅在主动点击时发生，不在后台自动执行）。
 
-> **前提**：目标 Blinko 服务需允许来自本扩展的跨域请求（CORS）。连接失败时页面会提示检查配置或 CORS 设置。
 
 ---
 
@@ -127,7 +121,7 @@ blank-tab/
 └── dist/                  # 打包产出的 .zip 发布包
 ```
 
-**发布包只包含运行时文件**：`manifest.json`、`index.html`、`script.js`、`icons/icon{16,48,128}.png`。`tools/`、`tests/`、`docs/`、`artifacts/`、`package.json` 等均被排除。
+**发布包只包含运行时文件**：`manifest.json`、`index.html`、`script.js`、`icons/icon{16,48,128}.png`。
 
 ---
 
@@ -155,17 +149,6 @@ npm run test:browser
 
 ---
 
-## 打包发布
-
-```bash
-node tools/pack.js
-```
-
-该脚本按白名单生成 `dist/空白页与Blinko闪念-v<版本>.zip`，随后**反向解压校验**条目是否恰好等于白名单、是否混入敏感/无关文件，并写入 `artifacts/pack-report.json`。校验不通过会以非零码退出。
-
-版本号需在 `manifest.json` 的 `version` 字段更新后再打包。
-
----
 
 ## 文档
 
