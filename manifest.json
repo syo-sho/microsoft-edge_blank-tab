@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "自定义新标签页",
-  "version": "2.1.0",
-  "description": "自定义新标签页：常用网址快捷入口，并可展示自建 Blinko 服务的闪念（可选）。",
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "version": "2.2.0",
+  "default_locale": "en",
   "chrome_url_overrides": {
     "newtab": "index.html"
   },

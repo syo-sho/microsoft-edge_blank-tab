@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>新标签页</title>
+  <title data-i18n="pageTitle">新标签页</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -347,36 +347,36 @@
   </style>
 </head>
 <body data-theme="auto">
-  <div class="top-settings" id="openSettingsBtn" title="设置">⚙️</div>
+  <div class="top-settings" id="openSettingsBtn" title="设置" data-i18n-title="settings">⚙️</div>
 
   <div class="page">
     <div class="info-bar">
       <div>
-        <div class="info-date" id="infoDate">加载中…</div>
+        <div class="info-date" id="infoDate" data-i18n="loading">加载中…</div>
         <div class="info-clock" id="infoClock">--:--<span class="sec">:--</span></div>
       </div>
     </div>
 
-    <div class="section-title">快捷入口<button class="icon-btn" id="lockShortcutsBtn" title="锁定快捷入口（防误删/误拖）">🔓 解锁</button></div>
+    <div class="section-title"><span data-i18n="secShortcuts">快捷入口</span><button class="icon-btn" id="lockShortcutsBtn" title="锁定快捷入口（防误删/误拖）">🔓 解锁</button></div>
     <div class="grid-container" id="gridContainer"></div>
 
-    <div class="section-title">闪念<button class="icon-btn" id="openBlinkoHomeBtn" title="在 Blinko 中打开主页">↗ 主页</button></div>
+    <div class="section-title"><span data-i18n="secFlashes">闪念</span><button class="icon-btn" id="openBlinkoHomeBtn" title="在 Blinko 中打开主页" data-i18n-title="blinkoHomeTitle" data-i18n="homeBtn">↗ 主页</button></div>
     <div class="blinko-toolbar">
-      <button class="icon-btn" id="quickToggleBtn" title="快速记一条">＋ 记一条</button>
-      <button class="icon-btn" id="refreshBtn" title="刷新闪念">↻ 刷新</button>
-      <select class="filter-select" id="tagFilter" title="标签筛选"><option value="">全部标签</option></select>
-      <div class="type-chips" id="typeChips" title="按类型筛选（可多选，至少选一个）">
-        <button class="type-chip active" data-type="0" title="闪念">闪念</button>
-        <button class="type-chip active" data-type="1" title="笔记">笔记</button>
-        <button class="type-chip active" data-type="2" title="待办">待办</button>
+      <button class="icon-btn" id="quickToggleBtn" title="快速记一条" data-i18n-title="quickRecordTitle" data-i18n="quickRecordBtn">＋ 记一条</button>
+      <button class="icon-btn" id="refreshBtn" title="刷新闪念" data-i18n-title="refreshTitle" data-i18n="refreshBtn">↻ 刷新</button>
+      <select class="filter-select" id="tagFilter" title="标签筛选" data-i18n-title="tagFilterTitle"><option value="" data-i18n="allTags">全部标签</option></select>
+      <div class="type-chips" id="typeChips" title="按类型筛选（可多选，至少选一个）" data-i18n-title="typeFilterTitle">
+        <button class="type-chip active" data-type="0" title="闪念" data-i18n-title="typeFlash" data-i18n="typeFlash">闪念</button>
+        <button class="type-chip active" data-type="1" title="笔记" data-i18n-title="typeNote" data-i18n="typeNote">笔记</button>
+        <button class="type-chip active" data-type="2" title="待办" data-i18n-title="typeTodo" data-i18n="typeTodo">待办</button>
       </div>
-      <button class="icon-btn" id="filterTopBtn" title="只看置顶">置顶</button>
+      <button class="icon-btn" id="filterTopBtn" title="只看置顶" data-i18n-title="topOnlyTitle" data-i18n="topBtn">置顶</button>
     </div>
     <div class="quick-input-wrap" id="quickInputWrap">
-      <textarea class="quick-input" id="quickInput" placeholder="想到什么？写下来，Ctrl+Enter 提交（支持 #标签 和 - [ ] 待办）"></textarea>
+      <textarea class="quick-input" id="quickInput" placeholder="想到什么？写下来，Ctrl+Enter 提交（支持 #标签 和 - [ ] 待办）" data-i18n-placeholder="quickInputPlaceholder"></textarea>
       <div class="quick-actions">
-        <button class="btn-cancel" id="quickCancelBtn">取消</button>
-        <button class="btn-submit" id="quickSubmitBtn">发布</button>
+        <button class="btn-cancel" id="quickCancelBtn" data-i18n="cancel">取消</button>
+        <button class="btn-submit" id="quickSubmitBtn" data-i18n="publish">发布</button>
       </div>
     </div>
     <div class="blinko-columns">
@@ -388,114 +388,126 @@
 
   <div class="modal" id="siteModal">
     <div class="modal-content">
-      <h3>添加快捷网页</h3>
-      <input type="text" id="siteName" placeholder="网站名称（如：GitHub）">
-      <input type="text" id="siteUrl" placeholder="网站网址（如：https://github.com）">
+      <h3 data-i18n="addSiteTitle">添加快捷网页</h3>
+      <input type="text" id="siteName" placeholder="网站名称（如：GitHub）" data-i18n-placeholder="siteNamePlaceholder">
+      <input type="text" id="siteUrl" placeholder="网站网址（如：https://github.com）" data-i18n-placeholder="siteUrlPlaceholder">
       <div class="modal-actions">
-        <button class="btn-cancel" id="cancelSiteBtn">取消</button>
-        <button class="btn-submit" id="saveSiteBtn">保存</button>
+        <button class="btn-cancel" id="cancelSiteBtn" data-i18n="cancel">取消</button>
+        <button class="btn-submit" id="saveSiteBtn" data-i18n="save">保存</button>
       </div>
     </div>
   </div>
 
   <div class="modal" id="blinkoModal">
     <div class="modal-content">
-      <h3>设置</h3>
+      <h3 data-i18n="settings">设置</h3>
       <div class="settings-tabs">
-        <div class="settings-tab active" data-tab="appearance">外观与布局</div>
-        <div class="settings-tab" data-tab="shortcuts">快捷入口</div>
+        <div class="settings-tab active" data-tab="appearance" data-i18n="tabAppearance">外观与布局</div>
+        <div class="settings-tab" data-tab="shortcuts" data-i18n="tabShortcuts">快捷入口</div>
         <div class="settings-tab" data-tab="blinko">Blinko</div>
-        <div class="settings-tab" data-tab="system">系统</div>
+        <div class="settings-tab" data-tab="system" data-i18n="tabSystem">系统</div>
       </div>
 
       <div class="settings-section active" id="sec-appearance">
-        <div class="field-row"><label>主题模式</label>
-          <select id="cfgTheme"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select>
+        <div class="field-row"><label data-i18n="labelTheme">主题模式</label>
+          <select id="cfgTheme"><option value="auto" data-i18n="themeAuto">跟随系统</option><option value="light" data-i18n="themeLight">浅色</option><option value="dark" data-i18n="themeDark">深色</option></select>
         </div>
-        <div class="field-row"><label>背景模糊度</label><input type="range" id="cfgBlur" min="0" max="24" value="12"></div>
-        <div class="field-row"><label>内容遮罩暗度</label><input type="range" id="cfgOverlay" min="0" max="60" value="0"></div>
-        <div class="field-row"><label>卡片圆角</label><input type="range" id="cfgRadius" min="4" max="24" value="14"></div>
-        <div class="field-row"><label>页面宽度</label>
-          <select id="cfgWidth"><option value="800">紧凑（800px）</option><option value="1080" selected>标准（1080px）</option><option value="1280">宽屏（1280px）</option></select>
+        <div class="field-row"><label data-i18n="labelBlur">背景模糊度</label><input type="range" id="cfgBlur" min="0" max="24" value="12"></div>
+        <div class="field-row"><label data-i18n="labelOverlay">内容遮罩暗度</label><input type="range" id="cfgOverlay" min="0" max="60" value="0"></div>
+        <div class="field-row"><label data-i18n="labelRadius">卡片圆角</label><input type="range" id="cfgRadius" min="4" max="24" value="14"></div>
+        <div class="field-row"><label data-i18n="labelWidth">页面宽度</label>
+          <select id="cfgWidth"><option value="800" data-i18n="widthCompact">紧凑（800px）</option><option value="1080" selected data-i18n="widthStandard">标准（1080px）</option><option value="1280" data-i18n="widthWide">宽屏（1280px）</option></select>
         </div>
-        <div class="field-row"><label>闪念列数</label>
-          <select id="cfgBlinkoCols"><option value="2">2 列</option><option value="3" selected>3 列</option><option value="4">4 列</option></select>
+        <div class="field-row"><label data-i18n="labelBlinkoCols">闪念列数</label>
+          <select id="cfgBlinkoCols"><option value="2" data-i18n="colN">2 列</option><option value="3" selected data-i18n="colN">3 列</option><option value="4" data-i18n="colN">4 列</option></select>
         </div>
-        <div class="hint">本版本使用内置渐变背景与毛玻璃效果，不引入外部壁纸（避免额外权限与审核风险）。</div>
+        <div class="hint" data-i18n="hintBuiltin">本版本使用内置渐变背景与毛玻璃效果，不引入外部壁纸（避免额外权限与审核风险）。</div>
       </div>
 
       <div class="settings-section" id="sec-shortcuts">
-        <div class="field-row"><label>图标模式</label>
-          <select id="cfgIconMode"><option value="letter">仅首字母（默认）</option><option value="favicon">自动获取 Favicon</option></select>
+        <div class="field-row"><label data-i18n="labelIconMode">图标模式</label>
+          <select id="cfgIconMode"><option value="letter" data-i18n="iconLetter">仅首字母（默认）</option><option value="favicon" data-i18n="iconFavicon">自动获取 Favicon</option></select>
         </div>
-        <div class="field-row"><label>打开方式</label>
-          <select id="cfgOpenTarget"><option value="_blank">新标签页</option><option value="_self">当前标签页</option></select>
+        <div class="field-row"><label data-i18n="labelOpenTarget">打开方式</label>
+          <select id="cfgOpenTarget"><option value="_blank" data-i18n="openNewTab">新标签页</option><option value="_self" data-i18n="openCurrentTab">当前标签页</option></select>
         </div>
-        <div class="field-row"><label>显示标题文字</label>
-          <select id="cfgShowName"><option value="1">是</option><option value="0">否</option></select>
+        <div class="field-row"><label data-i18n="labelShowName">显示标题文字</label>
+          <select id="cfgShowName"><option value="1" data-i18n="yes">是</option><option value="0" data-i18n="no">否</option></select>
         </div>
-        <div class="field-row"><label>显示"添加"虚线框</label>
-          <select id="cfgShowAdd"><option value="1">是</option><option value="0">否</option></select>
+        <div class="field-row"><label data-i18n="labelShowAdd">显示"添加"虚线框</label>
+          <select id="cfgShowAdd"><option value="1" data-i18n="yes">是</option><option value="0" data-i18n="no">否</option></select>
         </div>
-        <div class="field-row"><label>每行快捷方式</label>
-          <select id="cfgShortcutCols"><option value="4">4 列</option><option value="5">5 列</option><option value="6" selected>6 列</option><option value="7">7 列</option><option value="8">8 列</option></select>
+        <div class="field-row"><label data-i18n="labelShortcutCols">每行快捷方式</label>
+          <select id="cfgShortcutCols"><option value="4" data-i18n="colN">4 列</option><option value="5" data-i18n="colN">5 列</option><option value="6" selected data-i18n="colN">6 列</option><option value="7" data-i18n="colN">7 列</option><option value="8" data-i18n="colN">8 列</option></select>
         </div>
-        <div class="hint">快捷方式的添加、删除与拖拽排序请直接在主页操作。</div>
+        <div class="hint" data-i18n="hintShortcutManage">快捷方式的添加、删除与拖拽排序请直接在主页操作。</div>
       </div>
 
       <div class="settings-section" id="sec-blinko">
-        <div class="field-row"><label>服务地址</label>
+        <div class="field-row"><label data-i18n="labelServiceUrl">服务地址</label>
           <input type="text" id="blinkoUrl" placeholder="https://blinko.example.com" style="flex:1;margin:0"></div>
-        <div class="field-row"><label>API Token（推荐）</label>
-          <input type="text" id="blinkoToken" placeholder="优先使用" style="flex:1;margin:0"></div>
-        <div class="hint">若无 Token，填下方账号密码（仅用于换取令牌，不落盘）：</div>
-        <div class="field-row"><label>用户名 / 邮箱</label><input type="text" id="blinkoUser" style="flex:1;margin:0"></div>
-        <div class="field-row"><label>密码</label><input type="password" id="blinkoPass" style="flex:1;margin:0"></div>
-        <button class="btn-submit btn-block" id="testConnBtn">测试连接</button>
+        <div class="field-row"><label data-i18n="labelApiToken">API Token（推荐）</label>
+          <input type="text" id="blinkoToken" placeholder="优先使用" data-i18n-placeholder="placeholderPrefer" style="flex:1;margin:0"></div>
+        <div class="hint" data-i18n="hintTokenOrPass">若无 Token，填下方账号密码（仅用于换取令牌，不落盘）：</div>
+        <div class="field-row"><label data-i18n="labelUserEmail">用户名 / 邮箱</label><input type="text" id="blinkoUser" style="flex:1;margin:0"></div>
+        <div class="field-row"><label data-i18n="labelPassword">密码</label><input type="password" id="blinkoPass" style="flex:1;margin:0"></div>
+        <button class="btn-submit btn-block" id="testConnBtn" data-i18n="testConnection">测试连接</button>
         <div class="status-line" id="testStatus"></div>
-        <div class="field-row"><label>显示闪念</label>
-          <select id="cfgShowBlinko"><option value="1">是</option><option value="0">否</option></select>
+        <div class="field-row"><label data-i18n="labelShowFlashes">显示闪念</label>
+          <select id="cfgShowBlinko"><option value="1" data-i18n="yes">是</option><option value="0" data-i18n="no">否</option></select>
         </div>
-        <div class="field-row"><label>最大条数</label>
+        <div class="field-row"><label data-i18n="labelMaxItems">最大条数</label>
           <select id="blinkoLimit"><option>6</option><option>9</option><option>12</option><option>18</option><option>30</option></select>
         </div>
-        <div class="field-row"><label>数据范围</label>
-          <select id="cfgDataScope"><option value="all">全部</option><option value="top">仅置顶</option><option value="todo">仅待办</option></select>
+        <div class="field-row"><label data-i18n="labelDataScope">数据范围</label>
+          <select id="cfgDataScope"><option value="all" data-i18n="scopeAll">全部</option><option value="top" data-i18n="scopeTop">仅置顶</option><option value="todo" data-i18n="scopeTodo">仅待办</option></select>
         </div>
-        <div class="field-row"><label>自动刷新</label>
-          <select id="cfgAutoRefresh"><option value="0">仅手动</option><option value="5">5 分钟</option><option value="30">30 分钟</option></select>
+        <div class="field-row"><label data-i18n="labelAutoRefresh">自动刷新</label>
+          <select id="cfgAutoRefresh"><option value="0" data-i18n="autoRefreshManual">仅手动</option><option value="5" data-i18n="minuteN">5 分钟</option><option value="30" data-i18n="minuteN">30 分钟</option></select>
         </div>
-        <div class="field-row"><label>时间格式</label>
-          <select id="cfgTimeFormat"><option value="relative">相对时间</option><option value="absolute">绝对时间</option></select>
+        <div class="field-row"><label data-i18n="labelTimeFormat">时间格式</label>
+          <select id="cfgTimeFormat"><option value="relative" data-i18n="timeRelative">相对时间</option><option value="absolute" data-i18n="timeAbsolute">绝对时间</option></select>
         </div>
-        <div class="field-row"><label>首页快速发布</label>
-          <select id="cfgQuickPost"><option value="1">开启</option><option value="0">关闭</option></select>
+        <div class="field-row"><label data-i18n="labelQuickPost">首页快速发布</label>
+          <select id="cfgQuickPost"><option value="1" data-i18n="on">开启</option><option value="0" data-i18n="off">关闭</option></select>
         </div>
       </div>
 
       <div class="settings-section" id="sec-system">
-        <div class="field-row"><label>整理备份</label></div>
-        <div class="hint" style="margin:0 0 12px;">备份内容包含：快捷网址、外观与布局、Blinko 配置、类型筛选等全部设置。导入会整体恢复，密码不会写入备份文件。</div>
+        <div class="field-row"><label data-i18n="labelLanguage">语言</label>
+          <select id="cfgLang">
+            <option value="auto" data-i18n="langAuto">跟随浏览器（自动）</option>
+            <option value="en">English</option>
+            <option value="zh_CN">简体中文</option>
+            <option value="zh_TW">繁體中文</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+          </select>
+        </div>
+        <div class="hint" style="margin:0 0 12px;" data-i18n="hintLanguage">选择界面语言，保存后立即生效。默认跟随浏览器语言，匹配不到时回退英文。</div>
+        <div class="field-row"><label data-i18n="labelBackup">整理备份</label></div>
+        <div class="hint" data-i18n="hintBackup" style="margin:0 0 12px;">备份内容包含：快捷网址、外观与布局、Blinko 配置、类型筛选等全部设置。导入会整体恢复，密码不会写入备份文件。</div>
         <div class="modal-actions" style="justify-content:flex-start;">
-          <button class="btn-submit" id="exportSitesBtn">导出整理备份</button>
-          <button class="btn-cancel" id="importSitesBtn">导入整理备份</button>
+          <button class="btn-submit" id="exportSitesBtn" data-i18n="exportBackup">导出整理备份</button>
+          <button class="btn-cancel" id="importSitesBtn" data-i18n="importBackup">导入整理备份</button>
           <input type="file" id="importFile" accept="application/json,.json" style="display:none">
         </div>
       </div>
 
       <div class="modal-actions">
-        <button class="btn-cancel" id="cancelBlinkoBtn">取消</button>
-        <button class="btn-submit" id="saveBlinkoBtn">保存设置</button>
+        <button class="btn-cancel" id="cancelBlinkoBtn" data-i18n="cancel">取消</button>
+        <button class="btn-submit" id="saveBlinkoBtn" data-i18n="saveSettings">保存设置</button>
       </div>
     </div>
   </div>
 
   <!-- 图片灯箱：点击遮罩 / × / Esc 关闭 -->
-  <div class="img-lightbox" id="imgLightbox" title="点击空白处或按 Esc 关闭">
-    <button class="img-lightbox-close" id="imgLightboxClose" type="button" title="关闭">×</button>
-    <img id="imgLightboxImg" alt="查看大图">
+  <div class="img-lightbox" id="imgLightbox" title="点击空白处或按 Esc 关闭" data-i18n-title="lightboxTitle">
+    <button class="img-lightbox-close" id="imgLightboxClose" type="button" title="关闭" data-i18n-title="close">×</button>
+    <img id="imgLightboxImg" alt="查看大图" data-i18n-alt="viewLarge">
   </div>
 
+  <script src="i18n.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

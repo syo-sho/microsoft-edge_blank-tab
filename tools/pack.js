@@ -12,9 +12,16 @@ const WHITELIST = [
   'manifest.json',
   'index.html',
   'script.js',
+  'i18n.js',
   'icons/icon16.png',
   'icons/icon48.png',
-  'icons/icon128.png'
+  'icons/icon128.png',
+  // MV3 i18n：default_locale=en 要求 _locales 语言目录随包发布
+  '_locales/en/messages.json',
+  '_locales/zh_CN/messages.json',
+  '_locales/zh_TW/messages.json',
+  '_locales/ja/messages.json',
+  '_locales/ko/messages.json'
 ];
 
 // 明确禁止的敏感/垃圾文件特征

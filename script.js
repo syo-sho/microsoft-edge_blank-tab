@@ -1,6 +1,8 @@
 'use strict';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  // Wait for the selected language dictionary (I18N.ready) before building UI.
+  try { if (typeof window !== 'undefined' && window.I18N && window.I18N.ready) await window.I18N.ready; } catch (_) {}
 
   // ==================== 0. 工具函数 ====================
   const $ = (id) => document.getElementById(id);
@@ -14,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     width: 1080, blinkoCols: 3, shortcutCols: 6,
     iconMode: 'letter', openTarget: '_blank', showName: true, showAdd: true, shortcutsLocked: false,
     showBlinko: true, dataScope: 'all', autoRefresh: 0,
-    timeFormat: 'relative', quickPost: true
+    timeFormat: 'relative', quickPost: true, lang: 'auto'
   };
   const DEFAULT_CONFIG = { url: '', token: '', user: '', pass: '', limit: 6 };
 
@@ -41,6 +43,21 @@ document.addEventListener('DOMContentLoaded', () => {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  // i18n: use the browser's chrome.i18n (auto locale + default_locale "en" fallback).
+  // `fallback` is the original source text, returned only when chrome.i18n is
+  // unavailable (e.g. the jsdom test harness), so existing behavior is preserved.
+  function msg(key, substitutions, fallback) {
+    try {
+      if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.get === 'function') {
+        const v = window.I18N.get(key, substitutions);
+        if (v) return v;
+      } else if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.getMessage === 'function') {
+        const v = chrome.i18n.getMessage(key, substitutions);
+        if (v) return v;
+      }
+    } catch (_) { /* fall back to source text */ }
+    return typeof fallback === 'string' ? fallback : key;
   }
 
   const MORANDI = [
@@ -134,10 +151,13 @@ document.addEventListener('DOMContentLoaded', () => {
   function tickClock() {
     const now = new Date();
     const pad = (n) => (n < 10 ? '0' + n : '' + n);
-    const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][now.getDay()];
+    const weekKeys = ['weekSun', 'weekMon', 'weekTue', 'weekWed', 'weekThu', 'weekFri', 'weekSat'];
+    const weekFallback = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    const wi = now.getDay();
+    const week = msg(weekKeys[wi], undefined, weekFallback[wi]);
     const dateEl = $('infoDate');
     const clockEl = $('infoClock');
-    if (dateEl) dateEl.textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${week}`;
+    if (dateEl) dateEl.textContent = msg('dateFormat', [String(now.getFullYear()), String(now.getMonth() + 1), String(now.getDate()), week], `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${week}`);
     if (clockEl) clockEl.innerHTML = `${pad(now.getHours())}:${pad(now.getMinutes())}<span class="sec">:${pad(now.getSeconds())}</span>`;
   }
   tickClock();
@@ -190,14 +210,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const locked = settings.shortcutsLocked === true;
     const lockBtn = $('lockShortcutsBtn');
     if (lockBtn) {
-      lockBtn.textContent = locked ? '🔒 已锁定' : '🔓 解锁';
-      lockBtn.title = locked ? '点击解锁快捷入口' : '点击锁定快捷入口（防误删/误拖）';
+      lockBtn.textContent = locked ? msg('lockedLabel', undefined, '🔒 已锁定') : msg('unlockedLabel', undefined, '🔓 解锁');
+      lockBtn.title = locked ? msg('clickUnlockHint', undefined, '点击解锁快捷入口') : msg('clickLockHint', undefined, '点击锁定快捷入口（防误删/误拖）');
       lockBtn.classList.toggle('active', locked);
     }
 
     sites.forEach((site, index) => {
       if (!site || typeof site !== 'object') return;
-      const name = (typeof site.name === 'string' && site.name) ? site.name : '未命名';
+      const name = (typeof site.name === 'string' && site.name) ? site.name : msg('unnamed', undefined, '未命名');
       let url = typeof site.url === 'string' ? site.url : '';
       try { new URL(url); } catch (_) { url = '#'; }
 
@@ -268,7 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const handle = document.createElement('span');
       handle.className = 'drag-handle';
       handle.textContent = '⠿';
-      handle.title = '拖拽排序';
+      handle.title = msg('dragToSort', undefined, '拖拽排序');
       card.appendChild(handle);
 
       // 锁定布局或关闭"添加"虚线框时：不显示删除叉叉，避免误删
@@ -277,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
         delBtn.className = 'delete-btn';
         delBtn.type = 'button';
         delBtn.textContent = '×';
-        delBtn.title = '删除';
+        delBtn.title = msg('del', undefined, '删除');
         delBtn.onclick = (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -315,7 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!locked && settings.showAdd !== false) {
       const addBtn = document.createElement('div');
       addBtn.className = 'shortcut-card add-btn';
-      addBtn.innerHTML = '<div class="add-icon">+</div><span>添加快捷方式</span>';
+      addBtn.innerHTML = '<div class="add-icon">+</div><span>' + escapeHTML(msg('addShortcut', undefined, '添加快捷方式')) + '</span>';
       addBtn.onclick = () => {
         siteNameInput.value = '';
         siteUrlInput.value = '';
@@ -331,14 +351,14 @@ document.addEventListener('DOMContentLoaded', () => {
     saveSiteBtn.onclick = async () => {
       const name = siteNameInput.value.trim();
       let url = siteUrlInput.value.trim();
-      if (!name || !url) { alert('请输入名称和网址！'); return; }
+      if (!name || !url) { alert(msg('errEnterNameUrl', undefined, '请输入名称和网址！')); return; }
       if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-      try { new URL(url); } catch (_) { alert('网址格式不正确！'); return; }
+      try { new URL(url); } catch (_) { alert(msg('errUrlFormat', undefined, '网址格式不正确！')); return; }
 
       // 图标由 renderSites 通过 <img> 直接加载，无需 fetch/CORS，同步保存即可
       sites.push({ name, url, icon: '' });
       writeJSON('custom_shortcuts', sites);
-      saveSiteBtn.textContent = '保存';
+      saveSiteBtn.textContent = msg('save', undefined, '保存');
       saveSiteBtn.disabled = false;
       renderSites();
       renderSiteList();
@@ -463,9 +483,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const normalizedType = (n) => { const t = noteType(n); return t === -1 ? 0 : t; };
   // 卡片类型徽标（与 Blinko 官方卡片图标/配色一致）：闪念⚡黄 / 笔记文档蓝 / 待办文件夹勾绿
   const TYPE_META = {
-    0: { cls: 'blinko', label: '闪念', icon: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>' },
-    1: { cls: 'note', label: '笔记', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>' },
-    2: { cls: 'todo', label: '待办', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m9 13 2 2 4-4"/></svg>' }
+    0: { cls: 'blinko', label: msg('typeFlash', undefined, '闪念'), icon: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>' },
+    1: { cls: 'note', label: msg('typeNote', undefined, '笔记'), icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>' },
+    2: { cls: 'todo', label: msg('typeTodo', undefined, '待办'), icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m9 13 2 2 4-4"/></svg>' }
   };
 
   function fixImageUrl(path, base) {
@@ -480,13 +500,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const d = new Date(dateStr);
     if (isNaN(d.getTime())) return '';
     const diff = (Date.now() - d.getTime()) / 1000;
-    if (diff < 60) return '刚刚';
-    if (diff < 3600) return `${Math.floor(diff / 60)}分钟前`;
-    if (diff < 86400) return `${Math.floor(diff / 3600)}小时前`;
-    if (diff < 172800) return '昨天';
-    if (diff < 2592000) return `${Math.floor(diff / 86400)}天前`;
-    if (diff < 31536000) return `${Math.floor(diff / 2592000)}个月前`;
-    return `${Math.floor(diff / 31536000)}年前`;
+    if (diff < 60) return msg('justNow', undefined, '刚刚');
+    if (diff < 3600) return msg('minutesAgo', String(Math.floor(diff / 60)), `${Math.floor(diff / 60)}分钟前`);
+    if (diff < 86400) return msg('hoursAgo', String(Math.floor(diff / 3600)), `${Math.floor(diff / 3600)}小时前`);
+    if (diff < 172800) return msg('yesterday', undefined, '昨天');
+    if (diff < 2592000) return msg('daysAgo', String(Math.floor(diff / 86400)), `${Math.floor(diff / 86400)}天前`);
+    if (diff < 31536000) return msg('monthsAgo', String(Math.floor(diff / 2592000)), `${Math.floor(diff / 2592000)}个月前`);
+    return msg('yearsAgo', String(Math.floor(diff / 31536000)), `${Math.floor(diff / 31536000)}年前`);
   }
   function absoluteTime(dateStr) {
     const d = new Date(dateStr);
@@ -572,11 +592,11 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (!config.url) {
-      cols[0].innerHTML = '<div class="placeholder">未配置 Blinko 服务，点击右上角 ⚙️ 按钮进行配置</div>';
+      cols[0].innerHTML = '<div class="placeholder">' + escapeHTML(msg('notConfigured', undefined, '未配置 Blinko 服务，点击右上角 ⚙️ 按钮进行配置')) + '</div>';
       cols.slice(1).forEach((c) => { c.innerHTML = ''; });
       return;
     }
-    cols[0].innerHTML = '<div class="placeholder">加载闪念中…</div>';
+    cols[0].innerHTML = '<div class="placeholder">' + escapeHTML(msg('loadingFlashes', undefined, '加载闪念中…')) + '</div>';
     cols.slice(1).forEach((c) => { c.innerHTML = ''; });
 
     try {
@@ -646,7 +666,7 @@ document.addEventListener('DOMContentLoaded', () => {
       updateTagFilter();
 
       if (!notes.length) {
-        cols[0].innerHTML = '<div class="placeholder">暂无闪念动态</div>';
+        cols[0].innerHTML = '<div class="placeholder">' + escapeHTML(msg('noFlashes', undefined, '暂无闪念动态')) + '</div>';
         cols.slice(1).forEach((c) => { c.innerHTML = ''; });
         return;
       }
@@ -659,7 +679,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       console.error('Blinko 接口异常:', err);
       if (seq === loadSeq) {
-        cols[0].innerHTML = '<div class="placeholder" style="color:#e53e3e;">无法连接到 Blinko，请检查配置或 CORS 设置。</div>';
+        cols[0].innerHTML = '<div class="placeholder" style="color:#e53e3e;">' + escapeHTML(msg('cannotConnect', undefined, '无法连接到 Blinko，请检查配置或 CORS 设置。')) + '</div>';
         cols.slice(1).forEach((c) => { c.innerHTML = ''; });
       }
     }
@@ -697,7 +717,7 @@ document.addEventListener('DOMContentLoaded', () => {
       names = [...set];
     }
     allTags = [...new Set(names)].sort();
-    sel.innerHTML = '<option value="">全部标签</option>' +
+    sel.innerHTML = '<option value="">' + escapeHTML(msg('allTags', undefined, '全部标签')) + '</option>' +
       allTags.map((t) => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('');
     sel.value = allTags.includes(current) ? current : '';
   }
@@ -717,7 +737,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const meta = TYPE_META[type] || TYPE_META[0];
     const badge = document.createElement('span');
     badge.className = 'type-badge ' + meta.cls;
-    badge.title = '类型：' + meta.label;
+    badge.title = msg('typePrefix', meta.label, '类型：' + meta.label);
     badge.innerHTML = meta.icon + `<span>${meta.label}</span>`;
     const leftMeta = document.createElement('div');
     leftMeta.className = 'blinko-card-meta';
@@ -732,12 +752,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const tools = document.createElement('div');
     tools.className = 'card-tools';
     tools.append(
-      makeToolBtn('📥', '归档', async () => {
+      makeToolBtn('📥', msg('archive', undefined, '归档'), async () => {
         if (await mutateNote('/api/v1/note/batch-update',
           { ids: [noteId(item)], type: -1, isArchived: true, isRecycle: null }, token)) loadNotes();
       }),
-      makeToolBtn('🗑', '删除（移至回收站）', async () => {
-        if (!confirm('确定删除这条闪念？')) return;
+      makeToolBtn('🗑', msg('moveToTrash', undefined, '删除（移至回收站）'), async () => {
+        if (!confirm(msg('confirmDeleteNote', undefined, '确定删除这条闪念？'))) return;
         if (await mutateNote('/api/v1/note/batch-trash', { ids: [noteId(item)] }, token)) loadNotes();
       })
     );
@@ -758,7 +778,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const img = document.createElement('img');
         img.className = 'blinko-img';
         img.dataset.src = imgUrl;
-        img.alt = '闪念图片';
+        img.alt = msg('flashImage', undefined, '闪念图片');
         img.onclick = async () => {
           const full = fixImageUrl(imgUrl, baseUrl());
           let blob = await getCachedImage(full);
@@ -768,7 +788,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         group.appendChild(img);
       });
-      const expand = makeToolBtn('▾', '展开图片', () => {
+      const expand = makeToolBtn('▾', msg('expandImages', undefined, '展开图片'), () => {
         const open = group.style.display === 'flex';
         group.style.display = open ? 'none' : 'flex';
         expand.textContent = open ? '▾' : '▴';
@@ -827,7 +847,7 @@ document.addEventListener('DOMContentLoaded', () => {
         row.className = 'blinko-comment';
         const author = document.createElement('span');
         author.className = 'blinko-comment-author';
-        author.textContent = (c.author || c.user || '匿名') + ':';
+        author.textContent = (c.author || c.user || msg('anonymous', undefined, '匿名')) + ':';
         row.append(author, document.createTextNode(String(c.content || c.text || '')));
         cBox.appendChild(row);
       });
@@ -861,7 +881,7 @@ document.addEventListener('DOMContentLoaded', () => {
       img.dataset.loaded = 'true';
     } catch (e) {
       console.error('加载图片失败:', e);
-      img.alt = '[图片加载失败]';
+      img.alt = msg('errImageFailed', undefined, '[图片加载失败]');
     }
   }
 
@@ -896,7 +916,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return true;
     } catch (e) {
       console.error('操作失败:', e);
-      alert('操作失败，请检查 Token 权限或网络连接。');
+      alert(msg('errOpFailed', undefined, '操作失败，请检查 Token 权限或网络连接。'));
       return false;
     }
   }
@@ -922,18 +942,18 @@ document.addEventListener('DOMContentLoaded', () => {
       loadNotes();
     } catch (e) {
       console.error('待办同步失败:', e);
-      alert('待办同步失败，请检查网络连接。');
+      alert(msg('errTodoSyncFailed', undefined, '待办同步失败，请检查网络连接。'));
     }
   }
 
   async function quickPost() {
     const input = $('quickInput');
     const content = input.value.trim();
-    if (!content) { alert('请输入内容！'); return; }
-    if (!config.url) { alert('请先在设置中配置 Blinko 服务。'); return; }
+    if (!content) { alert(msg('errNoContent', undefined, '请输入内容！')); return; }
+    if (!config.url) { alert(msg('errConfigureFirst', undefined, '请先在设置中配置 Blinko 服务。')); return; }
     const btn = $('quickSubmitBtn');
     btn.disabled = true;
-    btn.textContent = '发布中…';
+    btn.textContent = msg('publishing', undefined, '发布中…');
     try {
       const token = await getToken();
       const res = await fetchWithTimeout(`${baseUrl()}/api/v1/note/upsert`, {
@@ -947,10 +967,10 @@ document.addEventListener('DOMContentLoaded', () => {
       loadNotes();
     } catch (e) {
       console.error('发布失败:', e);
-      alert('发布失败，请检查 Token 权限或网络连接。');
+      alert(msg('errPublishFailed', undefined, '发布失败，请检查 Token 权限或网络连接。'));
     } finally {
       btn.disabled = false;
-      btn.textContent = '发布';
+      btn.textContent = msg('publish', undefined, '发布');
     }
   }
 
@@ -972,6 +992,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('cfgAutoRefresh').value = String(settings.autoRefresh);
     $('cfgTimeFormat').value = settings.timeFormat;
     $('cfgQuickPost').value = settings.quickPost ? '1' : '0';
+    if ($('cfgLang')) $('cfgLang').value = settings.lang || 'auto';
     $('blinkoUrl').value = config.url || '';
     $('blinkoToken').value = config.token || '';
     $('blinkoUser').value = config.user || '';
@@ -998,10 +1019,11 @@ document.addEventListener('DOMContentLoaded', () => {
       autoRefresh: clampInt($('cfgAutoRefresh').value, 0, 30, 0),
       timeFormat: $('cfgTimeFormat').value,
       quickPost: $('cfgQuickPost').value === '1',
-      shortcutsLocked: settings.shortcutsLocked === true
+      shortcutsLocked: settings.shortcutsLocked === true,
+      lang: ($('cfgLang') && $('cfgLang').value) || settings.lang || 'auto'
     };
     const url = $('blinkoUrl').value.trim().replace(/\/$/, '');
-    if (url) { try { new URL(url); } catch (_) { alert('Blinko 地址格式不正确！'); return false; } }
+    if (url) { try { new URL(url); } catch (_) { alert(msg('errBlinkoUrlFormat', undefined, 'Blinko 地址格式不正确！')); return false; } }
     config = {
       url,
       token: $('blinkoToken').value.trim(),
@@ -1032,13 +1054,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const info = document.createElement('div');
       info.className = 'info';
       const b = document.createElement('b');
-      b.textContent = s.name || '未命名';
+      b.textContent = s.name || msg('unnamed', undefined, '未命名');
       const small = document.createElement('small');
       small.textContent = s.url || '';
       info.append(b, small);
       const del = document.createElement('button');
       del.textContent = '×';
-      del.title = '删除';
+      del.title = msg('del', undefined, '删除');
       del.onclick = () => { sites.splice(i, 1); writeJSON('custom_shortcuts', sites); renderSites(); renderSiteList(); };
       row.append(drag, info, del);
       list.appendChild(row);
@@ -1062,8 +1084,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if ($('cancelBlinkoBtn')) $('cancelBlinkoBtn').onclick = () => { blinkoModal.style.display = 'none'; };
   if ($('saveBlinkoBtn')) $('saveBlinkoBtn').onclick = async () => {
     const btn = $('saveBlinkoBtn');
+    const langBefore = settings.lang || 'auto';
     btn.disabled = true;
-    btn.textContent = '保存中…';
+    btn.textContent = msg('saving', undefined, '保存中…');
     try {
       const urlBefore = config.url;
       const inputPass = $('blinkoPass').value.trim();
@@ -1073,12 +1096,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const token = await fetchTokenWith(config.user, inputPass);
         if (token) config.token = token;
         else {
-          alert('登录失败，请检查账号密码，或改用 API Token。');
+          alert(msg('errLoginFailed', undefined, '登录失败，请检查账号密码，或改用 API Token。'));
           return;
         }
       }
       writeJSON('newtab_settings', settings);
       writeJSON('blinko_config', config);
+      // Language changed -> persist done above; reload so the shared engine re-renders
+      // all static + dynamic UI in the newly chosen language (chrome.i18n can't switch live).
+      if ((settings.lang || 'auto') !== langBefore) {
+        location.reload();
+        return;
+      }
       if (config.url && config.url !== urlBefore) await ensureHostPermission(config.url);
       applyAppearance();
       renderSites();
@@ -1087,29 +1116,29 @@ document.addEventListener('DOMContentLoaded', () => {
       loadNotes();
     } finally {
       btn.disabled = false;
-      btn.textContent = '保存设置';
+      btn.textContent = msg('saveSettings', undefined, '保存设置');
     }
   };
 
   if ($('testConnBtn')) $('testConnBtn').onclick = async () => {
     const status = $('testStatus');
     status.className = 'status-line';
-    status.textContent = '测试中…';
+    status.textContent = msg('testConnecting', undefined, '测试中…');
     const url = $('blinkoUrl').value.trim().replace(/\/$/, '');
-    if (!url) { status.className = 'status-line err'; status.textContent = '请先填写服务地址'; return; }
+    if (!url) { status.className = 'status-line err'; status.textContent = msg('errFillUrlFirst', undefined, '请先填写服务地址'); return; }
     const token = $('blinkoToken').value.trim() || 'probe';
     try {
       const res = await fetchWithTimeout(`${url}/api/v1/tags/list`, { headers: authHeaders(token, false) });
       if (res.ok || res.status === 401) {
         status.className = 'status-line ok';
-        status.textContent = res.ok ? '✓ 连接成功，Token 有效' : '✓ 服务可达，但 Token 无效（请检查）';
+        status.textContent = res.ok ? msg('testOk', undefined, '✓ 连接成功，Token 有效') : msg('testReachableInvalid', undefined, '✓ 服务可达，但 Token 无效（请检查）');
       } else {
         status.className = 'status-line err';
-        status.textContent = `✗ HTTP ${res.status}，请检查地址或 CORS 设置`;
+        status.textContent = msg('testHttpErr', String(res.status), `✗ HTTP ${res.status}，请检查地址或 CORS 设置`);
       }
     } catch (e) {
       status.className = 'status-line err';
-      status.textContent = '✗ 连接失败：' + e.message;
+      status.textContent = msg('testConnFail', e.message, '✗ 连接失败：' + e.message);
     }
   };
 
@@ -1139,6 +1168,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if ($('importFile')) $('importFile').onchange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    const langBeforeImport = settings.lang || 'auto';
     const reader = new FileReader();
     reader.onload = () => {
       try {
@@ -1186,15 +1216,18 @@ document.addEventListener('DOMContentLoaded', () => {
         renderSites();
         renderSiteList();
         loadNotes();
-        alert(`导入成功！已恢复 ${restored} 类数据。`);
-      } catch (_) { alert('导入失败：JSON 格式不正确。'); }
+        alert(msg('importSuccess', String(restored), `导入成功！已恢复 ${restored} 类数据。`));
+        // If the imported language differs from the current UI, reload so the shared
+        // engine re-renders every static + dynamic string in the restored language.
+        if ((settings.lang || 'auto') !== langBeforeImport) setTimeout(() => location.reload(), 400);
+      } catch (_) { alert(msg('importFailed', undefined, '导入失败：JSON 格式不正确。')); }
     };
     reader.readAsText(file);
   };
 
   // ==================== 8. 工具栏交互 ====================
   if ($('quickToggleBtn')) $('quickToggleBtn').onclick = () => {
-    if (!settings.quickPost) { alert('请先在设置中开启"首页快速发布"。'); return; }
+    if (!settings.quickPost) { alert(msg('errEnableQuickPost', undefined, '请先在设置中开启“首页快速发布”。')); return; }
     $('quickInputWrap').classList.toggle('open');
     if ($('quickInputWrap').classList.contains('open')) $('quickInput').focus();
   };
@@ -1215,7 +1248,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   // 「闪念」标题右侧的主页按钮：打开 Blinko 主页（原每张卡片内的 ↗ 按钮已移除）
   if ($('openBlinkoHomeBtn')) $('openBlinkoHomeBtn').onclick = () => {
-    if (!baseUrl()) { alert('请先配置 Blinko 服务地址'); return; }
+    if (!baseUrl()) { alert(msg('errSetUrlFirst', undefined, '请先配置 Blinko 服务地址')); return; }
     window.open(baseUrl(), '_blank', 'noopener,noreferrer');
   };
   if ($('tagFilter')) $('tagFilter').onchange = () => loadNotes();
