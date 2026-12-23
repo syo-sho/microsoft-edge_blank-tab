@@ -1,5 +1,7 @@
 # 自定义新标签页（Blank Tab）
 
+> 语言 · **Language：** **中文** · [English](README.en.md)
+
 >  Microsoft Edge / Chromium 浏览器扩展（Manifest V3）。把常用网址快捷入口和自托管 [Blinko](https://github.com/blinkospace/blinko) 闪念笔记放在同一个新标签页里，本地优先、无服务器、无统计与广告。
 
 - **当前版本**：v2.1.0
